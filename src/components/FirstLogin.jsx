@@ -11,26 +11,6 @@ function FirstLogin() {
   const [location, setLocation] = useState({ lat: null, lng: null });
   const [loading, setLoading] = useState(false);
 
-  // 既存ユーザーの復元（デモ時は無視してOK）
-  useEffect(() => {
-    const userId = localStorage.getItem("userId");
-    if (!userId) return;
-
-    const fetchUser = async () => {
-      try {
-        const res = await fetch(
-          `https://mother-shelter-api.tokyo-odh-247.workers.dev/api/user/${userId}`
-        );
-        const data = await res.json();
-        console.log("復元されたユーザー情報:", data);
-      } catch (err) {
-        console.error("復元エラー:", err);
-      }
-    };
-
-    fetchUser();
-  }, []);
-
   // ライフステージ切り替え
   const toggleStage = (stage) => {
     if (lifeStage.includes(stage)) {
@@ -62,7 +42,7 @@ function FirstLogin() {
     );
   };
 
-  // 保存処理
+  // 保存処理（localStorage のみ）
   const saveUser = async () => {
     if (loading) return;
     setLoading(true);
@@ -80,33 +60,9 @@ function FirstLogin() {
         return;
       }
 
-      const payload = { lifeStage, dueDate, childCount, location };
+      // 適当な userId を生成（ログイン機能は使わないため localStorage のみ）
+      const userId = Date.now().toString();
 
-      const res = await fetch(
-        "https://mother-shelter-api.tokyo-odh-247.workers.dev/api/user",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      );
-
-      if (!res.ok) {
-        alert("サーバーエラーが発生しました。もう一度お試しください。");
-        setLoading(false);
-        return;
-      }
-
-      const data = await res.json();
-      const userId = data.userId;
-
-      if (!userId) {
-        alert("ユーザー登録に失敗しました。もう一度お試しください。");
-        setLoading(false);
-        return;
-      }
-
-      // 保存完了後に遷移
       localStorage.setItem("userId", userId);
       localStorage.setItem("lifeStage", JSON.stringify(lifeStage));
       localStorage.setItem("dueDate", dueDate);
