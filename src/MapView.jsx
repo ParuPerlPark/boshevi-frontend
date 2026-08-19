@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, ZoomControl } from "react-leaflet";
 import { useEffect, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -121,7 +121,7 @@ export default function MapView() {
     setSavedShelters(saved);
   }, []);
 
-  // ★ Workers API 取得（ローカル版から差し替え）
+  // ★ Workers API 取得
   useEffect(() => {
     fetch(
       `https://mother-shelter-api.tokyo-odh-247.workers.dev/recommend?lat=${userLat}&lon=${userLon}`
@@ -129,8 +129,6 @@ export default function MapView() {
       .then((res) => res.json())
       .then((data) => {
         console.log("API結果:", data);
-
-        // Workers API は配列を返す想定
         setShelters(data);
 
         const top = data.slice(0, 3).map((s, i) => ({
@@ -192,7 +190,7 @@ export default function MapView() {
             if (!name) return;
 
             const saved = JSON.parse(localStorage.getItem("savedShelters") || "[]");
-            const topNames = top3.map((s) => s.name);
+            const topNames = top3.map((s) => s.shelter_name);
 
             saved.push({
               name,
@@ -225,8 +223,12 @@ export default function MapView() {
         center={[userLat, userLon]}
         zoom={15}
         style={{ height: "100vh", width: "100%" }}
+        zoomControl={false}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+
+        {/* ズームコントロールを右下に配置 */}
+        <ZoomControl position="bottomright" />
 
         {/* 現在地 */}
         <Marker position={[userLat, userLon]} icon={UserIcon}>
@@ -268,7 +270,7 @@ export default function MapView() {
             icon={createRankIconWithPng(s.rank, s.equipment, s.milk, s.diaper)}
           >
             <Popup>
-              <b>{s.rank}位: {s.name}</b>
+              <b>{s.rank}位: {s.shelter_name}</b>
               <br />
               スコア: {s.score.toFixed(4)}
               <br />
@@ -277,8 +279,15 @@ export default function MapView() {
               おむつ：{s.diaper ? "あり" : "情報なし"}
               <br />
               設備：{s.equipment ? "あり" : "情報なし"}
+              <br />
+              最寄り産婦人科: {s.nearest_obstetrics ?? "情報なし"}
+              <br />
+              産科までの距離: {s.obstetrics_distance != null ? `${s.obstetrics_distance.toFixed(1)} km` : "不明"}
+              <br />
+              最寄り小児科: {s.nearest_pediatrics ?? "情報なし"}
+              <br />
+              小児科までの距離: {s.pediatrics_distance != null ? `${s.pediatrics_distance.toFixed(1)} km` : "不明"}
               <br /><br />
-
               <a
                 href={`https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLon}&destination=${s.lat},${s.lon}&travelmode=walking`}
                 target="_blank"
@@ -308,18 +317,24 @@ export default function MapView() {
             icon={createRankIconWithPng(null, s.equipment, s.milk, s.diaper)}
           >
             <Popup>
-              {s.name}
+              {s.shelter_name}
               <br />
               スコア: {s.score.toFixed(4)}
-              <br />
               <br />
               ミルク：{s.milk ? "あり" : "情報なし"}
               <br />
               おむつ：{s.diaper ? "あり" : "情報なし"}
               <br />
               設備：{s.equipment ? "あり" : "情報なし"}
+              <br />
+              最寄り産婦人科: {s.nearest_obstetrics ?? "情報なし"}
+              <br />
+              産科までの距離: {s.obstetrics_distance != null ? `${s.obstetrics_distance.toFixed(1)} km` : "不明"}
+              <br />
+              最寄り小児科: {s.nearest_pediatrics ?? "情報なし"}
+              <br />
+              小児科までの距離: {s.pediatrics_distance != null ? `${s.pediatrics_distance.toFixed(1)} km` : "不明"}
               <br /><br />
-
               <a
                 href={`https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLon}&destination=${s.lat},${s.lon}&travelmode=walking`}
                 target="_blank"
