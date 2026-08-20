@@ -329,12 +329,6 @@ export default function MapView() {
               {s.nearest_pediatrics ?? "情報なし"}
               {s.distance_pe != null ? `（${s.distance_pe.toFixed(1)} km）` : ""}
 
-              <br />
-
-              救急科：
-              {s.nearest_emergency ?? "情報なし"}
-              {s.distance_er != null ? `（${s.distance_er.toFixed(1)} km）` : ""}
-
               <br /><br />
 
               <a
