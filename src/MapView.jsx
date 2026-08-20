@@ -58,6 +58,7 @@ const createRankIconWithPng = (rank, equipment, milk, diaper) => {
 };
 
 export default function MapView() {
+  const [loading, setLoading] = useState(true);
   const [shelters, setShelters] = useState([]);
   const [top3, setTop3] = useState([]);
   const [savedShelters, setSavedShelters] = useState([]);
@@ -123,6 +124,8 @@ export default function MapView() {
 
   // ★ Workers API 取得
   useEffect(() => {
+    setLoading(true);
+
     fetch(
       `https://mother-shelter-api.tokyo-odh-247.workers.dev/recommend?lat=${userLat}&lon=${userLon}`
     )
@@ -137,11 +140,34 @@ export default function MapView() {
         }));
         setTop3(top);
       })
-      .catch((err) => console.error("API取得エラー:", err));
+      .finally(() => {
+        setLoading(false);
+      });
   }, [userLat, userLon]);
 
   return (
     <>
+      {/* 🔍 検索中表示（薄ピンク） */}
+      {loading && (
+        <div
+          style={{
+            position: "absolute",
+            top: "80px",
+            left: "20px",
+            backgroundColor: "#ffe4ec",
+            padding: "12px 16px",
+            borderRadius: "12px",
+            boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+            zIndex: 2000,
+            fontFamily: "'Noto Sans JP', sans-serif",
+            fontWeight: "600",
+            color: "#d96c9f",
+          }}
+        >
+          🔍 検索中…
+        </div>
+      )}
+
       {/* ★ 左上 UI */}
       <div
         style={{
@@ -167,7 +193,6 @@ export default function MapView() {
           {displayStages.length > 0 ? displayStages.join("・") : "未設定"}
         </span>
 
-        {/* 設定ボタン */}
         <a
           href="/settings"
           style={{
@@ -183,7 +208,6 @@ export default function MapView() {
           ⚙ 設定
         </a>
 
-        {/* 避難所登録ボタン */}
         <button
           onClick={() => {
             const name = prompt("登録名を入力してください（例：自宅、職場など）");
@@ -227,9 +251,6 @@ export default function MapView() {
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
-        {/* ズームコントロールを右下に配置 */}
-        <ZoomControl position="bottomright" />
-
         {/* 現在地 */}
         <Marker position={[userLat, userLon]} icon={UserIcon}>
           <Popup>あなたの位置</Popup>
@@ -237,7 +258,16 @@ export default function MapView() {
 
         {/* 登録済み避難所 */}
         {savedShelters.map((s, i) => (
-          <Marker key={`saved-${i}`} position={[s.lat, s.lon]} icon={DefaultIcon}>
+          <Marker
+            key={`saved-${i}`}
+            position={[s.lat, s.lon]}
+            icon={DefaultIcon}
+            eventHandlers={{
+              click: () => {
+                if (loading) return;
+              },
+            }}
+          >
             <Popup>
               <b>登録名：{s.name}</b>
               <br />
@@ -268,6 +298,11 @@ export default function MapView() {
             key={`top-${i}`}
             position={[s.lat, s.lon]}
             icon={createRankIconWithPng(s.rank, s.equipment, s.milk, s.diaper)}
+            eventHandlers={{
+              click: () => {
+                if (loading) return;
+              },
+            }}
           >
             <Popup>
               <b>{s.rank}位: {s.shelter_name}</b>
@@ -280,12 +315,25 @@ export default function MapView() {
               <br />
               設備：{s.equipment ? "あり" : "情報なし"}
               <br />
-              最寄り産婦人科: {s.nearest_obstetrics ?? "情報なし"}
-              {s.distance_ob != null ? `${s.distance_ob.toFixed(1)} km` : "不明"}
+
+              産婦人科：
+              {s.nearest_obstetrics ?? "情報なし"}
+              {s.distance_ob != null ? `（${s.distance_ob.toFixed(1)} km）` : ""}
+
               <br />
-              最寄り小児科: {s.nearest_pediatrics ?? "情報なし"}
-              {s.distance_pe != null ? `${s.distance_pe.toFixed(1)} km` : "不明"}
+
+              小児科：
+              {s.nearest_pediatrics ?? "情報なし"}
+              {s.distance_pe != null ? `（${s.distance_pe.toFixed(1)} km）` : ""}
+
+              <br />
+
+              救急科：
+              {s.nearest_emergency ?? "情報なし"}
+              {s.distance_er != null ? `（${s.distance_er.toFixed(1)} km）` : ""}
+
               <br /><br />
+
               <a
                 href={`https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLon}&destination=${s.lat},${s.lon}&travelmode=walking`}
                 target="_blank"
@@ -313,6 +361,11 @@ export default function MapView() {
             key={`other-${i}`}
             position={[s.lat, s.lon]}
             icon={createRankIconWithPng(null, s.equipment, s.milk, s.diaper)}
+            eventHandlers={{
+              click: () => {
+                if (loading) return;
+              },
+            }}
           >
             <Popup>
               {s.shelter_name}
@@ -326,21 +379,18 @@ export default function MapView() {
               設備：{s.equipment ? "あり" : "情報なし"}
               <br />
 
-              {/* 産婦人科 */}
               産婦人科：
               {s.nearest_obstetrics ?? "情報なし"}
               {s.distance_ob != null ? `（${s.distance_ob.toFixed(1)} km）` : ""}
 
               <br />
 
-              {/* 小児科 */}
               小児科：
               {s.nearest_pediatrics ?? "情報なし"}
               {s.distance_pe != null ? `（${s.distance_pe.toFixed(1)} km）` : ""}
 
               <br />
 
-              {/* 救急科（必要なら） */}
               救急科：
               {s.nearest_emergency ?? "情報なし"}
               {s.distance_er != null ? `（${s.distance_er.toFixed(1)} km）` : ""}
