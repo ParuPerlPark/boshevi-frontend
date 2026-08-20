@@ -166,7 +166,7 @@ export default function MapView() {
             fontSize: "20px",
           }}
         >
-          🔍 検索中…
+          🔍 最適な避難所を検索中…
         </div>
       )}
 
