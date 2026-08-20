@@ -152,21 +152,24 @@ export default function MapView() {
         <div
           style={{
             position: "absolute",
-            top: "50px",
-            left: "50px",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",   // ← 中央にする魔法
             backgroundColor: "#ffe4ec",
-            padding: "12px 16px",
-            borderRadius: "12px",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+            padding: "20px 28px",
+            borderRadius: "16px",
+            boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
             zIndex: 2000,
             fontFamily: "'Noto Sans JP', sans-serif",
-            fontWeight: "600",
+            fontWeight: "700",
             color: "#d96c9f",
+            fontSize: "20px",
           }}
         >
           🔍 検索中…
         </div>
       )}
+
 
       {/* ★ 左上 UI */}
       <div
