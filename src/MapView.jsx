@@ -147,13 +147,13 @@ export default function MapView() {
 
   return (
     <>
-      {/* 🔍 検索中表示（薄ピンク） */}
+      {/* 🔍 検索中表示*/}
       {loading && (
         <div
           style={{
             position: "absolute",
-            top: "80px",
-            left: "20px",
+            top: "50px",
+            left: "50px",
             backgroundColor: "#ffe4ec",
             padding: "12px 16px",
             borderRadius: "12px",
