@@ -285,7 +285,6 @@ export default function MapView() {
               <br />
               最寄り小児科: {s.nearest_pediatrics ?? "情報なし"}
               {s.distance_pe != null ? `${s.distance_pe.toFixed(1)} km` : "不明"}
-              <br />
               <br /><br />
               <a
                 href={`https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLon}&destination=${s.lat},${s.lon}&travelmode=walking`}
