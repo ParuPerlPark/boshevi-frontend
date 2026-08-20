@@ -281,16 +281,11 @@ export default function MapView() {
               設備：{s.equipment ? "あり" : "情報なし"}
               <br />
               最寄り産婦人科: {s.nearest_obstetrics ?? "情報なし"}
-              <br />
-              産科までの距離: {s.distance_ob != null ? `${s.distance_ob.toFixed(1)} km` : "不明"}
+              {s.distance_ob != null ? `${s.distance_ob.toFixed(1)} km` : "不明"}
               <br />
               最寄り小児科: {s.nearest_pediatrics ?? "情報なし"}
+              {s.distance_pe != null ? `${s.distance_pe.toFixed(1)} km` : "不明"}
               <br />
-              小児科までの距離: {s.distance_pe != null ? `${s.distance_pe.toFixed(1)} km` : "不明"}
-              <br />
-              最寄り救急科: {s.nearest_emergency ?? "情報なし"}
-              <br />
-              救急科までの距離: {s.distance_er != null ? `${s.distance_er.toFixed(1)} km` : "不明"}
               <br /><br />
               <a
                 href={`https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLon}&destination=${s.lat},${s.lon}&travelmode=walking`}
